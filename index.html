@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>進化！棋積大爆發！</title>
+  <style>
+    :root {
+      --bg-color: #f6ebd9;
+      --board-bg: #fff9ef;
+      --board-border: #7c4a1e;
+      --primary: #b91c1c;
+      --gold: #d97706;
+      --text-dark: #291d12;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at center, #f3dfc1 0%, #d8b88a 100%);
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      height: 100dvh;
+      max-height: 920px;
+      background: var(--bg-color);
+      border: 4px solid var(--board-border);
+      border-radius: 18px;
+      box-shadow: 0 18px 45px rgba(58, 32, 10, 0.35);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (max-width: 540px) {
+      #app {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        max-height: 100dvh;
+      }
+    }
+
+    #cover-screen {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(217, 119, 6, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(185, 28, 28, 0.12) 0%, transparent 45%),
+        linear-gradient(180deg, #fffcf5 0%, #f5e2c1 100%);
+      z-index: 30;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+      border: 2.5px solid #f59e0b;
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+      color: #fffbeb;
+      box-shadow: 0 6px 18px rgba(127, 29, 29, 0.28), inset 0 0 0 2px rgba(253, 230, 138, 0.25);
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .hero-emblems {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .emblem-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      font-family: "Kaiti TC", "DFKai-SB", serif;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    .emblem-red {
+      background: #ffffff;
+      color: #dc2626;
+      border: 2px solid #dc2626;
+    }
+
+    .emblem-black {
+      background: #fef08a;
+      color: #1f2937;
+      border: 2px solid #1f2937;
+    }
+
+    .hero-banner h1 {
+      margin: 0;
+      font-size: clamp(23px, 5.5vw, 29px);
+      letter-spacing: 3px;
+      color: #fef3c7;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-banner p {
+      margin: 5px 0 0;
+      font-size: 12px;
+      color: #fde68a;
+      letter-spacing: 1px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #d4b483;
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      box-shadow: 0 3px 10px rgba(124, 74, 30, 0.06);
+    }
+
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #7c3f11;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rules-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      line-height: 1.38;
+    }
+
+    .rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fdf6e9;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border-left: 3.5px solid #c27838;
+    }
+
+    .rule-score {
+      font-weight: 800;
+      color: #b91c1c;
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    .cartoon-legend {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #d4b483;
+    }
+
+    .legend-chip {
+      background: linear-gradient(180deg, #fffdf9 0%, #f9edd8 100%);
+      border: 1px solid #dec092;
+      border-radius: 8px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4a321d;
+    }
+
+    .option-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .option-group.two-cols {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .opt-btn {
+      border: 1.5px solid #cbb08a;
+      background: #fffdf9;
+      color: #4a321d;
+      padding: 8px 5px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .opt-btn.active {
+      background: linear-gradient(180deg, #b91c1c 0%, #991b1b 100%);
+      color: #fff;
+      border-color: #7f1d1d;
+      box-shadow: 0 3px 8px rgba(153, 27, 27, 0.3);
+    }
+
+    .cover-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    #open-lb-btn {
+      padding: 13px 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #78350f;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border: 2px solid #d97706;
+      border-radius: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.2);
+    }
+
+    #start-btn {
+      padding: 13px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #fff;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      border: 2px solid #7f1d1d;
+      border-radius: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(185, 28, 28, 0.35);
+    }
+
+    #start-btn:active, #open-lb-btn:active {
+      transform: scale(0.98);
+    }
+
+    #hud {
+      padding: 8px 12px 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eed9b7;
+      border-bottom: 2px solid #c9a675;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      color: #6b4c35;
+      font-weight: 600;
+    }
+
+    .hud-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #8c1d18;
+      line-height: 1.1;
+    }
+
+    .hud-controls {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .mini-btn {
+      background: #fff8eb;
+      border: 1.5px solid #b58952;
+      color: #5c3a18;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #mode-badge-bar {
+      background: #f9edd8;
+      padding: 3px 10px;
+      font-size: 11px;
+      color: #6b4423;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #dec298;
+      flex-shrink: 0;
+    }
+
+    #canvas-wrapper {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      background: var(--board-bg);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #bottom-bar {
+      background: #eed9b7;
+      border-top: 2px solid #c9a675;
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    #drop-btn {
+      width: 100%;
+      padding: 10px;
+      background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      border: 2px solid #78350f;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #78350f;
+    }
+
+    #drop-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #78350f;
+    }
+
+    #legend-bar {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4f3116;
+      text-align: center;
+    }
+
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 18, 8, 0.76);
+      z-index: 45;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #fffcf5 0%, #f9ebd2 100%);
+      border: 3px solid #8b5a2b;
+      border-radius: 18px;
+      padding: 20px 18px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-card h2 {
+      margin: 0 0 8px;
+      color: #991b1b;
+      font-size: 22px;
+    }
+
+    .leaderboard-tabs {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .lb-tab {
+      flex: 1;
+      font-size: 12.5px;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1.5px solid #d4b483;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      color: #6b4c35;
+    }
+
+    .lb-tab.active {
+      background: #d97706;
+      color: #fff;
+      border-color: #b45309;
+    }
+
+    .lb-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 13px;
+      background: #fff;
+      border: 1.5px solid #dec092;
+      border-radius: 10px;
+      min-height: 150px;
+    }
+
+    .lb-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-bottom: 1px dashed #e5cfa8;
+    }
+
+    .lb-list li:last-child {
+      border-bottom: none;
+    }
+
+    .final-score {
+      font-size: 36px;
+      font-weight: 900;
+      color: #d97706;
+      margin: 6px 0;
+    }
+
+    .new-record {
+      display: inline-block;
+      background: #dc2626;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .name-input-box {
+      margin: 10px 0 4px;
+      text-align: left;
+    }
+
+    .name-input-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b4c35;
+      margin-bottom: 4px;
+    }
+
+    .name-input-box input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #b58952;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: #291d12;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-btns button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-retry {
+      background: #b91c1c;
+      color: #fff;
+    }
+
+    .btn-home {
+      background: #e5cfa8;
+      color: #4a321d;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <div id="cover-screen">
+      <div>
+        <div class="hero-banner">
+          <div class="hero-emblems">
+            <span class="emblem-badge emblem-red">帥</span>
+            <span class="emblem-badge emblem-black">將</span>
+            <span class="emblem-badge emblem-red">俥</span>
+            <span class="emblem-badge emblem-black">馬</span>
+            <span class="emblem-badge emblem-red">炮</span>
+          </div>
+          <h1>棋積大爆發</h1>
+          <p>專注！計算！規劃！</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>📜 合成公式與子力分數</span>
+            <span style="font-size:11px;color:#b91c1c;">觸及紅線結束</span>
+          </div>
+          <div class="rules-grid">
+            <div class="rule-row">
+              <span><b>兵/卒</b> (1分) 兩兩相合 ➔ <b>士/仕</b> 或 <b>象/相</b></span>
+              <span class="rule-score">+2 分</span>
+            </div>
+            <div class="rule-row">
+              <span><b>士/象</b> (2分) 兩兩相合 ➔ <b>馬</b> 或 <b>炮</b></span>
+              <span class="rule-score">+5 分</span>
+            </div>
+            <div class="rule-row">
+              <span><b>馬/炮</b> (5分) 兩兩相合 ➔ <b>車</b></span>
+              <span class="rule-score">+10 分</span>
+            </div>
+            <div class="rule-row">
+              <span><b>車</b> (10分) 兩兩相合 ➔ <b>將/帥</b></span>
+              <span class="rule-score">+100 分</span>
+            </div>
+            <div class="rule-row" style="background:#fee2e2;border-left-color:#dc2626;">
+              <span>💥 <b>將/帥</b> 相撞爆炸消除（保留其餘棋子）</span>
+              <span class="rule-score">+200 分</span>
+            </div>
+          </div>
+
+          <div class="cartoon-legend">
+            <div class="legend-chip">⚔️ 兵/卒 (1)</div>
+            <div class="legend-chip">🪭 士/仕 (2)</div>
+            <div class="legend-chip">🐘 象/相 (2)</div>
+            <div class="legend-chip">🐴 馬/傌 (5)</div>
+            <div class="legend-chip">💣 炮/砲 (5)</div>
+            <div class="legend-chip">🏎️ 車/俥 (10)</div>
+            <div class="legend-chip" style="grid-column: span 2;background:#fef3c7;">👑 將/帥 (100) · 相撞+200</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>⚔️ 選擇合成難度</span></div>
+          <div class="option-group two-cols" id="diff-options">
+            <button class="opt-btn active" data-val="same">同色同階合成<br><small style="font-weight:400;">紅配紅 / 黑配黑</small></button>
+            <button class="opt-btn" data-val="any">異色同階可合<br><small style="font-weight:400;">紅黑同階皆可合</small></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>🎨 選擇棋子外觀（紅白底 / 黑淺黃底）</span></div>
+          <div class="option-group two-cols" id="theme-options">
+            <button class="opt-btn active" data-val="classic">傳統書法版<br><small style="font-weight:400;">經典漢字棋面</small></button>
+            <button class="opt-btn" data-val="cartoon">主題卡通版<br><small style="font-weight:400;">劍·扇·象·馬·炮·車·皇冠</small></button>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:4px;">
+          <div class="panel-title"><span>⏱️ 選擇計時模式</span></div>
+          <div class="option-group" id="time-options">
+            <button class="opt-btn active" data-val="endless">無限時</button>
+            <button class="opt-btn" data-val="180">3 分鐘</button>
+            <button class="opt-btn" data-val="300">5 分鐘</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-actions">
+        <button id="open-lb-btn">🏆 龍虎榜</button>
+        <button id="start-btn">開始對弈</button>
+      </div>
+    </div>
+
+    <div id="hud">
+      <div class="hud-stat">
+        <span class="hud-label">目前子力總分</span>
+        <span class="hud-val" id="score-display">0</span>
+      </div>
+      <div class="hud-stat" style="text-align:center;">
+        <span class="hud-label">剩餘時間</span>
+        <span class="hud-val" id="timer-display">∞</span>
+      </div>
+      <div class="hud-controls">
+        <button class="mini-btn" id="hud-lb-btn">龍虎榜</button>
+        <button class="mini-btn" id="toggle-theme-btn">切卡通</button>
+        <button class="mini-btn" id="back-home-btn">主選單</button>
+      </div>
+    </div>
+
+    <div id="mode-badge-bar">
+      <span id="diff-label">難度：同色同階合成</span>
+      <span>紅棋：白底紅字 ｜ 黑棋：淺黃底黑字</span>
+    </div>
+
+    <div id="canvas-wrapper">
+      <canvas id="game-canvas"></canvas>
+    </div>
+
+    <div id="bottom-bar">
+      <button id="drop-btn">⬇️ 跌落棋子</button>
+      <div id="legend-bar">子力：兵1 · 士/象2 · 馬/炮5 · 車10 · 將/帥100 · 相撞+200</div>
+    </div>
+
+    <!-- 獨立龍虎榜分頁視窗 -->
+    <div id="leaderboard-modal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>🏆 象棋合成龍虎榜</h2>
+        <div style="font-size:12px;color:#6b4c35;">各計時模式前 5 名最高子力紀錄</div>
+        <div class="leaderboard-tabs" id="lb-tabs">
+          <button class="lb-tab active" data-mode="endless">無限時榜</button>
+          <button class="lb-tab" data-mode="180">3分鐘榜</button>
+          <button class="lb-tab" data-mode="300">5分鐘榜</button>
+        </div>
+        <ul class="lb-list" id="lb-list"></ul>
+        <div class="modal-btns">
+          <button class="btn-retry" id="close-lb-btn">關閉返回</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 遊戲結束結算視窗 -->
+    <div id="gameover-modal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>棋局結束</h2>
+        <div id="gameover-reason" style="font-size:13px;color:#6b4c35;">棋子已觸及頂部警戒線</div>
+        <div class="final-score" id="final-score-val">0</div>
+        <div id="new-record-badge" class="new-record" style="display:none;">🎉 刷新該模式最高紀錄！</div>
+        <div class="name-input-box" id="name-record-section">
+          <label for="player-name-input">登錄龍虎榜大名（可留空，預設無名棋士）：</label>
+          <input type="text" id="player-name-input" maxlength="12" placeholder="輸入你的名字（例如：小棋王）" />
+        </div>
+        <div class="modal-btns">
+          <button class="btn-home" id="modal-home-btn">儲存並回封面</button>
+          <button class="btn-retry" id="modal-retry-btn">儲存並再來一局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_PIECES = {
+      pawn:     { id: 'pawn',     tier: 1, baseR: 22, value: 1,   redText: '兵', blackText: '卒', icon: '⚔️' },
+      advisor:  { id: 'advisor',  tier: 2, baseR: 29, value: 2,   redText: '仕', blackText: '士', icon: '🪭' },
+      elephant: { id: 'elephant', tier: 2, baseR: 31, value: 2,   redText: '相', blackText: '象', icon: '🐘' },
+      horse:    { id: 'horse',    tier: 3, baseR: 38, value: 5,   redText: '傌', blackText: '馬', icon: '🐴' },
+      cannon:   { id: 'cannon',   tier: 3, baseR: 40, value: 5,   redText: '炮', blackText: '砲', icon: '💣' },
+      chariot:  { id: 'chariot',  tier: 4, baseR: 49, value: 10,  redText: '俥', blackText: '車', icon: '🏎️' },
+      king:     { id: 'king',     tier: 5, baseR: 60, value: 100, redText: '帥', blackText: '將', icon: '👑' }
+    };
+
+    const state = {
+      difficulty: 'same',
+      theme: 'classic',
+      timeMode: 'endless',
+      lbTab: 'endless',
+      score: 0,
+      timeLeft: 0,
+      running: false,
+      gameOver: false,
+      scoreSaved: false,
+      pieces: [],
+      particles: [],
+      floatingTexts: [],
+      currentDrop: null,
+      pointerX: 200,
+      canDrop: true,
+      dropCooldown: 0,
+      dangerTimer: 0,
+      lastTimestamp: 0,
+      scale: 1
+    };
+
+    const coverScreen = document.getElementById('cover-screen');
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreDisplay = document.getElementById('score-display');
+    const timerDisplay = document.getElementById('timer-display');
+    const diffLabel = document.getElementById('diff-label');
+    const toggleThemeBtn = document.getElementById('toggle-theme-btn');
+    const gameoverModal = document.getElementById('gameover-modal');
+    const leaderboardModal = document.getElementById('leaderboard-modal');
+    const playerNameInput = document.getElementById('player-name-input');
+
+    let width = 400;
+    let height = 600;
+    let dangerLineY = 92;
+    let spawnY = 42;
+
+    function getRadius(typeKey) {
+      return Math.round(BASE_PIECES[typeKey].baseR * state.scale);
+    }
+
+    function getLeaderboard() {
+      try {
+        const data = JSON.parse(localStorage.getItem('xiangqi_suika_lb_v2') || '{}');
+        return {
+          endless: data.endless || [],
+          '180': data['180'] || [],
+          '300': data['300'] || []
+        };
+      } catch (e) {
+        return { endless: [], '180': [], '300': [] };
+      }
+    }
+
+    function commitScoreRecord() {
+      if (state.scoreSaved || state.score <= 0) return;
+      state.scoreSaved = true;
+      const rawName = playerNameInput.value.trim();
+      const playerName = rawName ? rawName : '無名棋士';
+      const lb = getLeaderboard();
+      const list = lb[state.timeMode] || [];
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
+
+      list.push({
+        name: playerName,
+        score: state.score,
+        diff: state.difficulty === 'same' ? '同色' : '異色',
+        date: dateStr
+      });
+      list.sort((a, b) => b.score - a.score);
+      lb[state.timeMode] = list.slice(0, 5);
+      localStorage.setItem('xiangqi_suika_lb_v2', JSON.stringify(lb));
+      state.lbTab = state.timeMode;
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      document.querySelectorAll('.lb-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.mode === state.lbTab);
+      });
+      const lb = getLeaderboard();
+      const list = lb[state.lbTab] || [];
+      const ul = document.getElementById('lb-list');
+      const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
+
+      if (list.length === 0) {
+        ul.innerHTML = `<li style="justify-content:center;color:#9c7a54;padding:45px 10px;">此模式暫無紀錄，快來搶佔榜首！</li>`;
+        return;
+      }
+      ul.innerHTML = list.map((item, idx) => `
+        <li>
+          <span><b>${medals[idx]} ${item.name}</b> <small style="color:#8c6d46;">[${item.diff}·${item.date}]</small></span>
+          <span style="font-weight:800;color:#b91c1c;">${item.score} 分</span>
+        </li>
+      `).join('');
+    }
+
+    function openLeaderboard(mode) {
+      if (mode) state.lbTab = mode;
+      renderLeaderboard();
+      leaderboardModal.style.display = 'flex';
+    }
+
+    document.getElementById('open-lb-btn').addEventListener('click', () => openLeaderboard(state.timeMode));
+    document.getElementById('hud-lb-btn').addEventListener('click', () => openLeaderboard(state.timeMode));
+    document.getElementById('close-lb-btn').addEventListener('click', () => {
+      leaderboardModal.style.display = 'none';
+    });
+
+    function setupOptionButtons(groupId, stateKey) {
+      const group = document.getElementById(groupId);
+      group.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state[stateKey] = btn.dataset.val;
+        });
+      });
+    }
+
+    setupOptionButtons('diff-options', 'difficulty');
+    setupOptionButtons('theme-options', 'theme');
+    setupOptionButtons('time-options', 'timeMode');
+
+    document.getElementById('lb-tabs').querySelectorAll('.lb-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.lbTab = tab.dataset.mode;
+        renderLeaderboard();
+      });
+    });
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const oldWidth = width;
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const scaleW = width / 400;
+      const scaleH = height / 620;
+      state.scale = Math.max(0.75, Math.min(1.25, Math.min(scaleW, scaleH)));
+      dangerLineY = Math.round(94 * state.scale);
+      spawnY = Math.round(42 * state.scale);
+
+      if (oldWidth > 0 && width > 0) {
+        state.pointerX = Math.max(24, Math.min(width - 24, (state.pointerX / oldWidth) * width));
+      } else {
+        state.pointerX = width / 2;
+      }
+
+      if (state.currentDrop) {
+        const r = getRadius(state.currentDrop.typeKey);
+        state.currentDrop.radius = r;
+        state.currentDrop.y = spawnY;
+        state.currentDrop.x = Math.max(r + 6, Math.min(width - r - 6, state.pointerX));
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function createRandomSpawnPiece() {
+      const r = Math.random();
+      let typeKey = 'pawn';
+      if (r < 0.36) typeKey = 'pawn';
+      else if (r < 0.58) typeKey = 'advisor';
+      else if (r < 0.80) typeKey = 'elephant';
+      else if (r < 0.90) typeKey = 'horse';
+      else typeKey = 'cannon';
+
+      const color = Math.random() < 0.5 ? 'red' : 'black';
+      const def = BASE_PIECES[typeKey];
+      const radius = getRadius(typeKey);
+      const clampedX = Math.max(radius + 6, Math.min(width - radius - 6, state.pointerX));
+
+      return {
+        id: Math.random().toString(36).slice(2),
+        typeKey,
+        tier: def.tier,
+        color,
+        x: clampedX,
+        y: spawnY,
+        vx: 0,
+        vy: 0,
+        radius,
+        mass: radius * radius,
+        merged: false,
+        spawnTime: performance.now()
+      };
+    }
+
+    function startGame() {
+      coverScreen.style.display = 'none';
+      gameoverModal.style.display = 'none';
+      leaderboardModal.style.display = 'none';
+      resizeCanvas();
+
+      state.score = 0;
+      state.scoreSaved = false;
+      state.pieces = [];
+      state.particles = [];
+      state.floatingTexts = [];
+      state.gameOver = false;
+      state.running = true;
+      state.canDrop = true;
+      state.dropCooldown = 0;
+      state.dangerTimer = 0;
+      state.pointerX = width / 2;
+
+      if (state.timeMode === 'endless') {
+        state.timeLeft = Infinity;
+        timerDisplay.textContent = '∞';
+      } else {
+        state.timeLeft = parseInt(state.timeMode, 10);
+        updateTimerText();
+      }
+
+      diffLabel.textContent = state.difficulty === 'same'
+        ? '難度：同色同階合成'
+        : '難度：異色同階可合';
+      toggleThemeBtn.textContent = state.theme === 'classic' ? '切卡通' : '切書法';
+      scoreDisplay.textContent = '0';
+
+      state.currentDrop = createRandomSpawnPiece();
+      state.lastTimestamp = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function updateTimerText() {
+      if (state.timeMode === 'endless') {
+        timerDisplay.textContent = '∞';
+        return;
+      }
+      const sec = Math.max(0, Math.ceil(state.timeLeft));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      timerDisplay.textContent = `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updatePointer(clientX) {
+      if (!state.running || state.gameOver) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      state.pointerX = x;
+      if (state.currentDrop && state.canDrop) {
+        const r = state.currentDrop.radius;
+        state.currentDrop.x = Math.max(r + 6, Math.min(width - r - 6, x));
+      }
+    }
+
+    function releaseDrop() {
+      if (!state.running || state.gameOver || !state.canDrop || !state.currentDrop) return;
+      const p = state.currentDrop;
+      p.vy = 2.8;
+      p.spawnTime = performance.now();
+      state.pieces.push(p);
+      state.currentDrop = null;
+      state.canDrop = false;
+      state.dropCooldown = 0.4;
+    }
+
+    canvas.addEventListener('pointermove', e => updatePointer(e.clientX));
+    canvas.addEventListener('pointerdown', e => updatePointer(e.clientX));
+    canvas.addEventListener('pointerup', e => {
+      updatePointer(e.clientX);
+      releaseDrop();
+    });
+
+    document.getElementById('drop-btn').addEventListener('click', releaseDrop);
+    document.getElementById('start-btn').addEventListener('click', startGame);
+
+    document.getElementById('modal-retry-btn').addEventListener('click', () => {
+      commitScoreRecord();
+      startGame();
+    });
+    document.getElementById('modal-home-btn').addEventListener('click', () => {
+      commitScoreRecord();
+      gameoverModal.style.display = 'none';
+      coverScreen.style.display = 'flex';
+      state.running = false;
+    });
+    document.getElementById('back-home-btn').addEventListener('click', () => {
+      state.running = false;
+      coverScreen.style.display = 'flex';
+    });
+    toggleThemeBtn.addEventListener('click', () => {
+      state.theme = state.theme === 'classic' ? 'cartoon' : 'classic';
+      toggleThemeBtn.textContent = state.theme === 'classic' ? '切卡通' : '切書法';
+    });
+
+    function addFloatingScore(x, y, points, label = '') {
+      state.floatingTexts.push({
+        x,
+        y,
+        text: label ? `${label} +${points}` : `+${points}`,
+        alpha: 1,
+        vy: -1.4,
+        scale: points >= 100 ? 1.35 : 1.05,
+        color: points >= 100 ? '#dc2626' : (points >= 10 ? '#b45309' : '#15803d')
+      });
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+      if (state.particles.length > 90) return;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 2 + Math.random() * 4.5;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 3 + Math.random() * 3.5,
+          color,
+          life: 1
+        });
+      }
+    }
+
+    function canMerge(a, b) {
+      if (a.merged || b.merged) return false;
+      if (a.tier !== b.tier) return false;
+      if (state.difficulty === 'same' && a.color !== b.color) return false;
+      return true;
+    }
+
+    function getNextTierType(currentTier) {
+      if (currentTier === 1) return Math.random() < 0.5 ? 'advisor' : 'elephant';
+      if (currentTier === 2) return Math.random() < 0.5 ? 'horse' : 'cannon';
+      if (currentTier === 3) return 'chariot';
+      if (currentTier === 4) return 'king';
+      return null;
+    }
+
+    function stepPhysics(dt) {
+      const gravity = 0.48 * state.scale;
+      const restitution = 0.22;
+      const friction = 0.985;
+      const subSteps = 4;
+      const pieces = state.pieces;
+
+      for (let step = 0; step < subSteps; step++) {
+        for (let i = 0; i < pieces.length; i++) {
+          const p = pieces[i];
+          if (p.merged) continue;
+          p.vy += gravity / subSteps;
+          p.vx *= Math.pow(friction, 1 / subSteps);
+          p.x += p.vx / subSteps;
+          p.y += p.vy / subSteps;
+
+          if (p.x - p.radius < 4) {
+            p.x = p.radius + 4;
+            p.vx = Math.abs(p.vx) * restitution;
+          } else if (p.x + p.radius > width - 4) {
+            p.x = width - p.radius - 4;
+            p.vx = -Math.abs(p.vx) * restitution;
+          }
+
+          if (p.y + p.radius > height - 4) {
+            p.y = height - p.radius - 4;
+            p.vy = -Math.abs(p.vy) * restitution;
+            p.vx *= 0.92;
+          }
+        }
+
+        for (let i = 0; i < pieces.length; i++) {
+          const a = pieces[i];
+          if (a.merged) continue;
+          for (let j = i + 1; j < pieces.length; j++) {
+            const b = pieces[j];
+            if (b.merged) continue;
+
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const distSq = dx * dx + dy * dy;
+            const minDist = a.radius + b.radius;
+
+            if (distSq < minDist * minDist && distSq > 0.0001) {
+              if (canMerge(a, b)) {
+                a.merged = true;
+                b.merged = true;
+                const midX = (a.x + b.x) / 2;
+                const midY = (a.y + b.y) / 2;
+
+                if (a.tier === 5) {
+                  state.score += 200;
+                  scoreDisplay.textContent = state.score;
+                  addFloatingScore(midX, midY, 200, '💥 雙王會');
+                  spawnParticles(midX, midY, '#dc2626', 18);
+                  spawnParticles(midX, midY, '#f59e0b', 14);
+                } else {
+                  const nextKey = getNextTierType(a.tier);
+                  const nextDef = BASE_PIECES[nextKey];
+                  const nextR = getRadius(nextKey);
+                  const nextColor = state.difficulty === 'same'
+                    ? a.color
+                    : (Math.random() < 0.5 ? a.color : b.color);
+
+                  state.score += nextDef.value;
+                  scoreDisplay.textContent = state.score;
+                  const pieceName = nextColor === 'red' ? nextDef.redText : nextDef.blackText;
+                  addFloatingScore(midX, midY, nextDef.value, pieceName);
+                  spawnParticles(midX, midY, nextColor === 'red' ? '#ef4444' : '#d97706', 10);
+
+                  pieces.push({
+                    id: Math.random().toString(36).slice(2),
+                    typeKey: nextKey,
+                    tier: nextDef.tier,
+                    color: nextColor,
+                    x: Math.max(nextR + 6, Math.min(width - nextR - 6, midX)),
+                    y: midY,
+                    vx: 0,
+                    vy: -1.2,
+                    radius: nextR,
+                    mass: nextR * nextR,
+                    merged: false,
+                    spawnTime: performance.now() - 1000
+                  });
+                }
+                break;
+              }
+
+              const dist = Math.sqrt(distSq);
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = minDist - dist;
+              const totalMass = a.mass + b.mass;
+              const ratioA = b.mass / totalMass;
+              const ratioB = a.mass / totalMass;
+
+              a.x -= nx * overlap * ratioA;
+              a.y -= ny * overlap * ratioA;
+              b.x += nx * overlap * ratioB;
+              b.y += ny * overlap * ratioB;
+
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+
+              if (velAlongNormal < 0) {
+                const impulse = -(1 + restitution) * velAlongNormal / (1 / a.mass + 1 / b.mass);
+                a.vx -= (impulse / a.mass) * nx;
+                a.vy -= (impulse / a.mass) * ny;
+                b.vx += (impulse / b.mass) * nx;
+                b.vy += (impulse / b.mass) * ny;
+              }
+            }
+          }
+        }
+      }
+
+      state.pieces = pieces.filter(p => !p.merged);
+
+      const now = performance.now();
+      let overLine = false;
+      for (const p of state.pieces) {
+        if (now - p.spawnTime > 900 && p.y - p.radius < dangerLineY) {
+          overLine = true;
+          break;
+        }
+      }
+
+      if (overLine) {
+        state.dangerTimer += dt;
+        if (state.dangerTimer >= 2.2) {
+          endGame('棋子已堆積超過頂部警戒線！');
+        }
+      } else {
+        state.dangerTimer = Math.max(0, state.dangerTimer - dt * 2);
+      }
+    }
+
+    function drawPiece(p) {
+      const def = BASE_PIECES[p.typeKey];
+      const isRed = p.color === 'red';
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      ctx.beginPath();
+      ctx.arc(0, 3, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(40, 20, 5, 0.18)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = isRed ? '#ffffff' : '#fef08a';
+      ctx.fill();
+
+      ctx.lineWidth = p.tier >= 4 ? 3.5 : 2.5;
+      ctx.strokeStyle = isRed ? '#dc2626' : '#1f2937';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, p.radius - 4, 0, Math.PI * 2);
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = isRed ? 'rgba(220, 38, 38, 0.45)' : 'rgba(31, 41, 55, 0.45)';
+      ctx.stroke();
+
+      if (state.theme === 'classic') {
+        const char = isRed ? def.redText : def.blackText;
+        ctx.fillStyle = isRed ? '#dc2626' : '#111827';
+        ctx.font = `900 ${Math.round(p.radius * 0.95)}px "Kaiti TC", "DFKai-SB", "BiauKai", serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(char, 0, 2);
+      } else {
+        ctx.font = `${Math.round(p.radius * 0.95)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(def.icon, 0, -2);
+
+        const badgeR = Math.max(8, p.radius * 0.34);
+        const bx = p.radius * 0.56;
+        const by = p.radius * 0.56;
+        ctx.beginPath();
+        ctx.arc(bx, by, badgeR, 0, Math.PI * 2);
+        ctx.fillStyle = isRed ? '#dc2626' : '#1f2937';
+        ctx.fill();
+
+        ctx.fillStyle = isRed ? '#ffffff' : '#fef08a';
+        ctx.font = `800 ${Math.round(badgeR * 1.15)}px sans-serif`;
+        ctx.fillText(isRed ? def.redText : def.blackText, bx, by + 0.5);
+      }
+
+      ctx.restore();
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([8, 6]);
+      ctx.moveTo(8, dangerLineY);
+      ctx.lineTo(width - 8, dangerLineY);
+      ctx.lineWidth = state.dangerTimer > 0 ? 3 : 2;
+      ctx.strokeStyle = state.dangerTimer > 0 ? '#ef4444' : 'rgba(220, 38, 38, 0.55)';
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(185, 28, 28, 0.65)';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('警戒線', 12, dangerLineY - 5);
+      ctx.restore();
+
+      if (state.currentDrop && state.canDrop) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(state.currentDrop.x, state.currentDrop.y + state.currentDrop.radius);
+        ctx.lineTo(state.currentDrop.x, height - 6);
+        ctx.strokeStyle = 'rgba(139, 90, 43, 0.32)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        drawPiece(state.currentDrop);
+      }
+
+      for (const p of state.pieces) {
+        drawPiece(p);
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.12;
+        pt.life -= 0.035;
+        if (pt.life <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y += ft.vy;
+        ft.alpha -= 0.018;
+        if (ft.alpha <= 0) {
+          state.floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.font = `900 ${Math.round(20 * ft.scale)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+
+    function endGame(reason) {
+      if (state.gameOver) return;
+      state.gameOver = true;
+      state.running = false;
+
+      document.getElementById('gameover-reason').textContent = reason;
+      document.getElementById('final-score-val').textContent = `${state.score} 分`;
+
+      const lb = getLeaderboard();
+      const list = lb[state.timeMode] || [];
+      const prevBest = list.length > 0 ? list[0].score : 0;
+      const isNew = state.score > 0 && state.score > prevBest;
+      document.getElementById('new-record-badge').style.display = isNew ? 'inline-block' : 'none';
+      document.getElementById('name-record-section').style.display = state.score > 0 ? 'block' : 'none';
+      gameoverModal.style.display = 'flex';
+    }
+
+    function gameLoop(timestamp) {
+      if (!state.running) return;
+      const dt = Math.min((timestamp - state.lastTimestamp) / 1000, 0.05);
+      state.lastTimestamp = timestamp;
+
+      if (state.timeMode !== 'endless') {
+        state.timeLeft -= dt;
+        updateTimerText();
+        if (state.timeLeft <= 0) {
+          endGame('限時時間到！子力結算完成');
+          drawScene();
+          return;
+        }
+      }
+
+      if (!state.canDrop) {
+        state.dropCooldown -= dt;
+        if (state.dropCooldown <= 0) {
+          state.canDrop = true;
+          state.currentDrop = createRandomSpawnPiece();
+        }
+      }
+
+      stepPhysics(dt);
+      drawScene();
+
+      if (state.running) {
+        requestAnimationFrame(gameLoop);
+      }
+    }
+  </script>
+</body>
+</html>
+
